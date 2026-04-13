@@ -12,7 +12,8 @@ Manage OpenHAB home automation configurations through a structured git workflow:
 
 1. Copy the template: `cp openhab-config.json.template openhab-config.json`
 2. Edit `openhab-config.json` with your environment details (repo URL, SSH config, deployment script, OpenHAB REST API endpoint)
-3. See `references/setup-guide.md` for detailed configuration instructions
+3. Ensure the official OpenHAB reference repositories (`openhab-docs` and `openhab-js`) are cloned in your workspace.
+4. See `references/setup-guide.md` for detailed configuration instructions
 
 The skill will:
 - Read `openhab-config.json` automatically
@@ -33,6 +34,8 @@ Edit files following `./references/rules-standards.md` inside the skill director
 - **Rules** (`conf/automation/js/*.js` or `.js`) - for Javascript formatted rules. Unless specifically requested, always prefer Javascript rules
 - **Things** (`conf/things/*.things`) - Device bindings
 - **SiteMaps**  (`conf/sitemaps/*.sitemap`) - Sitemaps 
+
+*Important:* Before making changes or writing new rules, always search the local `openhab-docs` and `openhab-js` repositories in your workspace for the latest syntax, API definitions, and setup information.
 
 ### 2. Get User Approval
 

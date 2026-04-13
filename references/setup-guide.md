@@ -10,6 +10,12 @@ cp openhab-config.json.template openhab-config.json
 
 Then edit `openhab-config.json` with your environment-specific details.
 
+You must also check out the official OpenHAB reference documentation to your workspace for the agent to reference:
+```bash
+git clone https://github.com/openhab/openhab-docs.git
+git clone https://github.com/openhab/openhab-js.git
+```
+
 ## Configuration Fields
 
 ### Repository Configuration

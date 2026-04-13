@@ -16,41 +16,46 @@ Manage OpenHAB home automation configurations through a structured git workflow:
 
 The skill will:
 - Read `openhab-config.json` automatically
-- Clone your the OpenHab configuration repo locally into your workspace
-- Validate directory structure (items, rules, things, scripts) using the `validate-repo.sh` script
+- Clone your repo locally
+- Validate directory structure (items, rules, things, scripts)
 - Test SSH connectivity and deployment readiness
 
 ## Edit → Deploy → Verify
 
 The usual workflow for managing the OpenHAB configuration is as follows:
 
-1. Agent receives request: "Add a new kitchen motion sensor rule"
-2. Review existing configuration and make a plan for the change. You MUST confirm this with the user before proceeding. Take as many turns as needed to make a clear plan.
-3. For changes of over 2 files, suggest using a PR for the change with the user and follow their instructions. When instructed, commit configuration updates into the local repository.
-4. Pushes to remote (GitHub, GitLab, etc.)
-3. Confirm with the user if you should enable the change on the remote OpenHAB server.
-4. When approved, use this skills `deploy.sh` to access OpenHAB remote server and run the git update and watch the logs.
-5. Provide feedback to the user what you see in the logs to confirm success. If errors, roll back the change on the remote server to the previous git commit.
-
-### 1. Editing OpenHAB Config Files
+### 1. Edit Config Files
 
 Edit files following `./references/rules-standards.md` inside the skill directory:
 
 - **Items** (`conf/items/*.items`) - Sensors, switches, lights
-- **Rules** (`conf/rules/*.rules` or `.js`) - Automation logic
+- **Rules** (`conf/rules/*.rules`) - for RuleDSL formatted rules
+- **Rules** (`conf/automation/js/*.js` or `.js`) - for Javascript formatted rules. Unless specifically requested, always prefer Javascript rules
 - **Things** (`conf/things/*.things`) - Device bindings
+- **SiteMaps**  (`conf/sitemaps/*.sitemap`) - Sitemaps 
 
-### 2. Deploy Changes
+### 2. Get User Approval
 
-Run deployment (executes `deploy.sh` on remote OpenHAB server via SSH):
+Present a summary or diff of the changes to the user and wait for their explicit approval. Never refresh the OpenHAB server config without the users approval first.
+
+### 3. Commit and Deploy Changes
+
+Once the user approves:
+1. Git commit the changes locally with a descriptive message.
+2. Run deployment (executes `deploy.sh` to push and trigger the remote server refresh):
 
 ```bash
-./scripts/deploy.sh "Descriptive commit message"
+cd <repo_path>
+git add -A
+git commit -m "Descriptive commit message"
+./scripts/deploy.sh
 ```
 
 ### 3. Verify State
 
-Query OpenHAB via `openhab-rest-cli` (if available) to confirm changes took effect:
+The deploy script will tail the OpenHAB logs for a short period by running the `refresh-openhab-config.sh` script on the remote. Parse the logs content looking for evidence the change has been a success or failure. Inform the user of your findings.
+
+Secondly, if needed, query OpenHAB items via `openhab-rest-cli` to confirm changes took effect:
 
 ```bash
 # Check item state
@@ -60,7 +65,7 @@ openhab-rest-cli --url http://localhost:8080 items state Kitchen_Light
 openhab-rest-cli --url http://localhost:8080 rules list
 ```
 
-See `references/openhab-rest-api.md` for all CLI commands and curl fallbacks.
+See `references/openhab-rest-api.md` for all CLI commands.
 
 ## Bundled Resources
 

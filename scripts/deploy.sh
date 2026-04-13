@@ -1,15 +1,13 @@
 #!/bin/bash
-# deploy.sh - Commit, push, and refresh OpenHAB config remotely
-# Usage: ./deploy.sh "Commit message"
+# deploy.sh - Push committed OpenHAB config changes and refresh remote server
+# Usage: ./deploy.sh
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 source "$SCRIPT_DIR/load-config.sh" > /dev/null
 
-COMMIT_MSG="${1:-Update OpenHAB configuration}"
-
-echo "🏠 Deploying OpenHAB config..."
+echo "🏠 Deploying OpenHAB config to remote server..."
 
 if [ -z "$REPO_PATH" ] || [ ! -d "$REPO_PATH" ]; then
     echo "[ERROR] REPO_PATH is missing or invalid: $REPO_PATH"
@@ -18,9 +16,11 @@ fi
 
 cd "$REPO_PATH"
 
-echo "📝 Committing changes..."
-git add -A
-git commit -m "$COMMIT_MSG" || echo "No changes to commit locally"
+# Ensure there are no uncommitted changes before deploying
+if [ -n "$(git status --porcelain)" ]; then
+    echo "[ERROR] You have uncommitted changes. Please commit them first after user approval."
+    exit 1
+fi
 
 echo "🚀 Pushing to remote repository..."
 git push origin main || git push origin master

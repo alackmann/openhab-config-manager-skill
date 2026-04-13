@@ -1,0 +1,20 @@
+{
+  "repo": {
+    "url": "https://github.com/yourusername/openhab-conf.git",
+    "localPath": "/home/user/.openclaw/workspace/agents/<your-agent-name>/openhab-conf"
+  },
+  "ssh": {
+    "host": "openhab",
+    "user": "openhab-agent",
+    "keyPath": "~/.ssh/openhab-agent",
+    "serverPath": "/home/openhab-agent/openhab-conf"
+  },
+  "deployment": {
+    "script": "/home/openhab-agent/refresh-openhab-config.sh",
+    "logPath": "/var/log/openhab/openhab.log"
+  },
+  "openhab": {
+    "url": "http://<your-openhab-ip>:8080",
+    "token": "oh.openclaw.YOUR_TOKEN_HERE"
+  }
+}
